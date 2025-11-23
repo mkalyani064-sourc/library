@@ -1,0 +1,124 @@
+import React, { useState, useEffect } from "react";
+import UPSC4 from "./assets/UPSC4.jpg";
+
+function UPSC4Detail({ isLoggedIn }) {
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  const bookData = {
+    id: "UPSC4", // unique ID
+    title: "NCERT Summary Class 6-12 for UPSC & State PSC Civil Services",
+    author: "DESHA",
+    description:
+      "This is a revised and updated courseware designed for the UPSC Civil Services Preliminary and Main Examinations. It is a comprehensive set, typically including 11+1 books, and also provides monthly current affairs resources. The courseware aims to cover the entire UPSC syllabus and often includes objective question banks and previous year's questions for preparation.",
+    favorite: false,
+  };
+
+  useEffect(() => {
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    const favBook = borrowedBooks.find((b) => b.id === bookData.id && b.favorite);
+    if (favBook) setIsFavorite(true);
+  }, []);
+
+  const handleBorrow = () => {
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    if (!borrowedBooks.find((b) => b.id === bookData.id)) {
+      borrowedBooks.push(bookData);
+      localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+      alert(`✅ "${bookData.title}" borrowed successfully!`);
+    } else {
+      alert(`ℹ️ "${bookData.title}" is already borrowed.`);
+    }
+  };
+
+  const handleFavorite = () => {
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    const bookIndex = borrowedBooks.findIndex((b) => b.id === bookData.id);
+
+    if (bookIndex >= 0) {
+      borrowedBooks[bookIndex].favorite = !borrowedBooks[bookIndex].favorite;
+    } else {
+      borrowedBooks.push({ ...bookData, favorite: true });
+    }
+
+    localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+    setIsFavorite(!isFavorite);
+  };
+
+  return (
+    <div
+  style={{
+    width: "100vw",
+    minHeight: "100vh",
+    padding: "40px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    gap: "40px",
+    flexWrap: "wrap",
+    fontFamily: "Arial, sans-serif",
+
+    color: "black",
+    colorScheme: "light",
+    margin: "0",
+    boxSizing: "border-box",
+  }}
+>
+      {/* Book Cover */}
+      <img
+        src={UPSC4}
+        alt={bookData.title}
+        style={{
+          width: "300px",
+          height: "400px",
+          objectFit: "cover",
+          borderRadius: "10px",
+          boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
+        }}
+      />
+
+      {/* Book Details */}
+      <div style={{ maxWidth: "600px", textAlign: "left" }}>
+        <h1>UPSC Book</h1>
+        <p><strong>Title:</strong> {bookData.title}</p>
+        <p><strong>Author:</strong> {bookData.author}</p>
+        <p style={{ lineHeight: 1.5 }}><strong>Description:</strong> {bookData.description}</p>
+        <p><strong>Availability:</strong> Available for borrowing</p>
+
+        {/* Action Buttons */}
+        <div style={{ marginTop: "20px", display: "flex", gap: "12px", flexWrap: "wrap" }}>
+          <button
+            onClick={handleBorrow}
+            style={{
+              padding: "12px 20px",
+              fontSize: "16px",
+              cursor: "pointer",
+              borderRadius: "5px",
+              backgroundColor: "#007bff",
+              color: "#fff",
+              border: "none",
+            }}
+          >
+            Confirm Borrow
+          </button>
+
+          <button
+            onClick={handleFavorite}
+            style={{
+              padding: "12px 20px",
+              fontSize: "16px",
+              cursor: "pointer",
+              borderRadius: "5px",
+              backgroundColor: isFavorite ? "#ff4081" : "#ccc",
+              color: "#fff",
+              border: "none",
+            }}
+          >
+            {isFavorite ? "♥ Favorited" : "♡ Add to Favorites"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default UPSC4Detail;

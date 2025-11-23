@@ -1,0 +1,143 @@
+import React, { useState, useEffect } from "react";
+import public17 from "./assets/public17.jpeg";
+
+function Public17Detail() {
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isAvailableForBorrow, setIsAvailableForBorrow] = useState(true);
+
+  const bookData = {
+    id: 517,
+    title: "ELEMENTARY & ADVANCED MATHEMATICS SSC",
+    author: "VVK SUBBURAJ",
+    description:
+      "This book covers Elementary & Advanced Mathematics for SSC Graduate Level Tier-I, Tier-II, 10+2 LDC & Data Entry Operator, FCI, Matric Level, and other Competitive Exams.",
+    favorite: false,
+  };
+
+  useEffect(() => {
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    const favBook = borrowedBooks.find((b) => b.id === bookData.id && b.favorite);
+    if (favBook) setIsFavorite(true);
+  }, []);
+
+  const handleBorrow = () => {
+    if (!isAvailableForBorrow) {
+      alert("❌ Sorry — this book is currently unavailable to borrow.");
+      return;
+    }
+
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    if (!borrowedBooks.find((b) => b.id === bookData.id)) borrowedBooks.push(bookData);
+
+    localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+    alert("📚 Book is borrowed successfully!");
+  };
+
+  const handleFavorite = () => {
+    const borrowedBooks = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
+    const bookIndex = borrowedBooks.findIndex((b) => b.id === bookData.id);
+
+    if (bookIndex >= 0) {
+      borrowedBooks[bookIndex].favorite = !borrowedBooks[bookIndex].favorite;
+    } else {
+      borrowedBooks.push({ ...bookData, favorite: true });
+    }
+
+    localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+    setIsFavorite(!isFavorite);
+    alert(isFavorite ? "💔 Removed from favorites!" : "💖 Added to favorites!");
+  };
+
+  return (
+    <div
+  style={{
+    width: "100vw",
+    minHeight: "100vh",
+    padding: "40px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    gap: "40px",
+    flexWrap: "wrap",
+    fontFamily: "Arial, sans-serif",
+
+    color: "black",
+    colorScheme: "light",
+    margin: "0",
+    boxSizing: "border-box",
+  }}
+>
+      <img
+        src={public17}
+        alt={bookData.title}
+        style={{
+          width: "300px",
+          height: "420px",
+          objectFit: "cover",
+          borderRadius: "15px",
+          marginTop: "25px",
+          boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
+        }}
+      />
+
+      <div style={{ maxWidth: "600px", textAlign: "left" }}>
+        <h1 style={{ marginBottom: "8px" }}>Public Book</h1>
+        <p>
+          <strong>Title:</strong> {bookData.title}
+        </p>
+        <p>
+          <strong>Author:</strong> {bookData.author}
+        </p>
+        <p style={{ lineHeight: 1.5 }}>
+          <strong>Description:</strong> {bookData.description}
+        </p>
+        <p>
+          <strong>Availability:</strong>{" "}
+          {isAvailableForBorrow ? "Available for borrowing" : "Currently unavailable"}
+        </p>
+
+        <div
+          style={{
+            marginTop: "20px",
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+            alignItems: "center",
+          }}
+        >
+          <button
+            onClick={handleBorrow}
+            style={{
+              padding: "12px 18px",
+              fontSize: "16px",
+              cursor: "pointer",
+              borderRadius: "6px",
+              backgroundColor: "#007bff",
+              color: "#fff",
+              border: "none",
+            }}
+          >
+            Confirm Borrow
+          </button>
+
+          <button
+            onClick={handleFavorite}
+            style={{
+              padding: "12px 18px",
+              fontSize: "16px",
+              cursor: "pointer",
+              borderRadius: "6px",
+              backgroundColor: isFavorite ? "#ff4081" : "#ccc",
+              color: "#fff",
+              border: "none",
+            }}
+          >
+            {isFavorite ? "♥ Favorited" : "♡ Add to Favorites"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Public17Detail;
